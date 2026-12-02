@@ -256,6 +256,36 @@ live state of the node.
 page.at_css("input").attribute("value") # => "Foo"
 ```
 
+#### attributes : `Hash`
+
+All the HTML attributes of the node as a Hash, in markup order. Unlike `description` it reflects the live state of
+the DOM at the moment of the call.
+
+```ruby
+page.at_css("a").attributes # => {"href" => "https://github.com", "class" => "link"}
+```
+
+#### has_attribute?(name) : `Boolean`
+
+Whether the node has the given HTML attribute.
+
+* name `String`
+
+```ruby
+page.at_css("input").has_attribute?("disabled") # => true
+```
+
+#### set_attribute(name, value) : `Node`
+
+(chainable) Sets an HTML attribute on the node, i.e. `setAttribute`.
+
+* name `String`
+* value `String`
+
+```ruby
+page.at_css("input").set_attribute("aria-label", "Search")
+```
+
 #### selected : `Array<Node>`
 
 The selected `option` nodes of a `select`, raises `Ferrum::JavaScriptError` for any other node.

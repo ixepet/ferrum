@@ -932,6 +932,54 @@ describe Ferrum::Node do
     end
   end
 
+  describe "#attributes" do
+    before { browser.go_to("/attributes_properties") }
+
+    it "returns all the attributes as a Hash" do
+      expect(browser.at_css("#my_link").attributes)
+        .to eq("href" => "#", "id" => "my_link", "class" => "some_class", "data" => "rah!")
+    end
+
+    it "reflects changes made after the node was found" do
+      link = browser.at_css("#my_link")
+      link.execute("this.setAttribute('data-testid', 'changed')")
+
+      expect(link.attributes["data-testid"]).to eq("changed")
+    end
+
+    it "returns an empty Hash for a node without attributes" do
+      expect(browser.at_css("p").attributes).to eq({})
+    end
+  end
+
+  describe "#has_attribute?" do
+    before { browser.go_to("/attributes_properties") }
+
+    it "returns true for an attribute the node has" do
+      expect(browser.at_css("#my_link").has_attribute?("data")).to be(true)
+    end
+
+    it "returns false for an attribute the node doesn't have" do
+      expect(browser.at_css("#my_link").has_attribute?("missing")).to be(false)
+    end
+  end
+
+  describe "#set_attribute" do
+    before { browser.go_to("/attributes_properties") }
+
+    it "sets the attribute on the node" do
+      link = browser.at_css("#my_link")
+      link.set_attribute("aria-label", "Search")
+
+      expect(link.attribute("aria-label")).to eq("Search")
+    end
+
+    it "returns the node" do
+      link = browser.at_css("#my_link")
+      expect(link.set_attribute("aria-label", "Search")).to be(link)
+    end
+  end
+
   describe "#text" do
     it "skips BR" do
       browser.go_to("/simple")

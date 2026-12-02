@@ -573,6 +573,64 @@ module Ferrum
     end
 
     #
+    # Returns all the HTML attributes of the node as a Hash, in markup
+    # order. Unlike {#description} it reads the live DOM at the moment of
+    # the call.
+    #
+    # @return [Hash{String => String}]
+    #
+    # @raise [TimeoutError]
+    #
+    # @example
+    #   page.at_css("a").attributes
+    #   # => {"href" => "https://github.com", "class" => "link"}
+    #
+    def attributes
+      evaluate(<<~JS)
+        function() {
+          return Array.from(this.attributes).reduce((memo, { name, value }) => {
+            memo[name] = value;
+            return memo;
+          }, {});
+        }
+      JS
+    end
+
+    #
+    # Whether the node has the given HTML attribute.
+    #
+    # @param [String] name
+    #
+    # @return [Boolean]
+    #
+    # @raise [TimeoutError]
+    #
+    # @example
+    #   page.at_css("input").has_attribute?("disabled") # => true
+    #
+    def has_attribute?(name) # rubocop:disable Naming/PredicatePrefix
+      evaluate("this.hasAttribute(name)", name: name)
+    end
+
+    #
+    # (chainable) Sets an HTML attribute on the node, i.e. `setAttribute`.
+    #
+    # @param [String] name
+    #
+    # @param [String] value
+    #
+    # @return [self]
+    #
+    # @raise [TimeoutError]
+    #
+    # @example
+    #   page.at_css("input").set_attribute("aria-label", "Search")
+    #
+    def set_attribute(name, value)
+      tap { execute("this.setAttribute(name, value)", name: name, value: value) }
+    end
+
+    #
     # Returns the selected `option` nodes of a `select` element.
     #
     # @return [Array<Node>]

@@ -81,6 +81,12 @@ module Ferrum
 
     def attribute: (String name) -> String?
 
+    def attributes: () -> ::Hash[String, String]
+
+    def has_attribute?: (String name) -> bool
+
+    def set_attribute: (String name, String value) -> self
+
     def selected: () -> ::Array[Node]
 
     def select: (*(String | ::Array[String]) values, ?by: ::Symbol) -> self
